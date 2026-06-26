@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TDB Session Viewer</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">TDB Interaction Dataset Inspector</p>
+          <h1>RGB + Depth + 3D Session Viewer</h1>
+        </div>
+        <div class="topbar-actions">
+          <button id="rebuild-cache-button" type="button">Rebuild Cache</button>
+        </div>
+      </header>
+
+      <section class="controls-panel">
+        <label>
+          Session
+          <select id="session-select"></select>
+        </label>
+        <label>
+          Phase
+          <select id="phase-select"></select>
+        </label>
+        <label>
+          Gesture Filter
+          <select id="gesture-filter">
+            <option value="all">All Frames</option>
+            <option value="Neutral">Neutral</option>
+            <option value="Proxy">Proxy</option>
+            <option value="Point">Point</option>
+            <option value="Stop">Stop</option>
+            <option value="Greet">Greet</option>
+          </select>
+        </label>
+        <div class="playback-group">
+          <button id="play-pause-button" type="button">Play</button>
+          <button id="frame-back-button" type="button">-1 Frame</button>
+          <button id="frame-forward-button" type="button">+1 Frame</button>
+        </div>
+      </section>
+
+      <section class="timeline-panel">
+        <canvas id="timeline-canvas" width="1600" height="90"></canvas>
+        <div class="scrubber-row">
+          <input id="frame-slider" type="range" min="0" max="0" value="0" step="1" />
+          <div class="frame-readout">
+            <span id="frame-readout">Frame 0 / 0</span>
+            <span id="time-readout">0.00 s</span>
+          </div>
+        </div>
+      </section>
+
+      <main class="content-grid">
+        <section class="video-panel">
+          <div class="panel-header">
+            <h2>RGB Video</h2>
+            <p id="rgb-status" class="panel-status">Awaiting session</p>
+          </div>
+          <div class="video-stack">
+            <video id="rgb-video" playsinline muted preload="metadata"></video>
+            <canvas id="rgb-overlay"></canvas>
+          </div>
+        </section>
+
+        <section class="video-panel">
+          <div class="panel-header">
+            <h2>Depth Video</h2>
+            <p id="depth-status" class="panel-status">Awaiting session</p>
+          </div>
+          <div class="video-stack">
+            <video id="depth-video" playsinline muted preload="metadata"></video>
+            <canvas id="depth-overlay"></canvas>
+          </div>
+        </section>
+
+        <section class="viewer3d-panel">
+          <div class="panel-header">
+            <h2>3D View</h2>
+            <p class="panel-status">World frame: <span id="world-frame-readout">unknown</span></p>
+          </div>
+          <canvas id="viewer3d-canvas" width="900" height="620"></canvas>
+          <p class="hint">
+            Drag to orbit. Use the wheel to zoom. The point cloud and 3D skeleton depth come from the exported depth
+            video unless a raw depth array is available.
+          </p>
+        </section>
+
+        <aside class="info-panel">
+          <section class="card">
+            <h3>Current Frame</h3>
+            <dl id="frame-info"></dl>
+          </section>
+
+          <section class="card">
+            <h3>Session Summary</h3>
+            <dl id="session-info"></dl>
+          </section>
+
+          <section class="card tuning-card">
+            <h3>3D Tuning</h3>
+            <label>
+              Depth Near (m)
+              <input id="depth-near-input" type="number" min="0.1" max="20" step="0.1" value="1.0" />
+            </label>
+            <label>
+              Depth Far (m)
+              <input id="depth-far-input" type="number" min="0.5" max="40" step="0.1" value="8.0" />
+            </label>
+            <label>
+              FX
+              <input id="fx-input" type="number" min="100" max="3000" step="1" value="700" />
+            </label>
+            <label>
+              FY
+              <input id="fy-input" type="number" min="100" max="3000" step="1" value="700" />
+            </label>
+            <label>
+              Point Step
+              <input id="point-step-input" type="number" min="4" max="40" step="1" value="12" />
+            </label>
+            <label class="checkbox-row">
+              <input id="depth-invert-input" type="checkbox" checked />
+              Invert Depth Luma
+            </label>
+            <label class="checkbox-row">
+              <input id="pointcloud-toggle-input" type="checkbox" checked />
+              Show Point Cloud
+            </label>
+            <label class="checkbox-row">
+              <input id="skeleton3d-toggle-input" type="checkbox" checked />
+              Show 3D Skeletons
+            </label>
+          </section>
+
+          <section class="card">
+            <h3>Notes</h3>
+            <ul id="notes-list"></ul>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <canvas id="rgb-sample-canvas" class="hidden-canvas" width="1280" height="720"></canvas>
+    <canvas id="depth-sample-canvas" class="hidden-canvas" width="1280" height="720"></canvas>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
